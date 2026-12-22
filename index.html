@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DMU 1–9 캠퍼스 맵</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
+      background-color: #f6f1e7;
+      color: #2c251d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    header {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 12px 16px;
+      background: #fffdf9;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    header h1 { font-size: 1.15rem; }
+    .badge {
+      background: #1f4e8c;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .map-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      background: #efe7d6;
+    }
+    .map-wrapper img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .map-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .building-zone {
+      fill: rgba(31, 78, 140, 0.08);
+      stroke: rgba(31, 78, 140, 0.45);
+      stroke-width: 2.5;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .building-zone:hover,
+    .building-zone:active {
+      fill: rgba(255, 193, 7, 0.35);
+      stroke: #e67e22;
+      stroke-width: 4;
+    }
+    .building-zone.visited {
+      fill: rgba(46, 204, 113, 0.25);
+      stroke: #27ae60;
+    }
+    .zone-label {
+      font-size: 15px;
+      font-weight: 700;
+      fill: #ffffff;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+    .zone-pill {
+      fill: #1f4e8c;
+      pointer-events: none;
+    }
+    .zone-pill.visited {
+      fill: #27ae60;
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .modal-card h2 { font-size: 1.25rem; margin-bottom: 8px; color: #1f4e8c; }
+    .modal-card p { font-size: 0.95rem; line-height: 1.5; margin-bottom: 14px; color: #444; }
+    .tip-box {
+      background: #f4f7fb;
+      border-left: 4px solid #1f4e8c;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+    .close-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #1f4e8c;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DMU 1–9 캠퍼스 맵</h1>
+    <span class="badge" id="progressBadge">탐방 0 / 9</span>
+  </header>
+
+  <div class="map-wrapper">
+    <img src="assets/campus_map.png" alt="동양미래대학교 캠퍼스 일러스트 맵" />
+    <svg class="map-overlay" viewBox="0 0 1000 562" preserveAspectRatio="xMidYMid meet">
+      <!-- 7호관 -->
+      <polygon class="building-zone" data-id="7" points="195,95 250,85 275,215 220,225" />
+      <circle class="zone-pill" id="pill-7" cx="235" cy="155" r="14" />
+      <text class="zone-label" x="235" y="155">7</text>
+
+      <!-- 6호관 -->
+      <polygon class="building-zone" data-id="6" points="245,215 468,215 468,275 245,275" />
+      <circle class="zone-pill" id="pill-6" cx="356" cy="245" r="14" />
+      <text class="zone-label" x="356" y="245">6</text>
+
+      <!-- 5호관 -->
+      <polygon class="building-zone" data-id="5" points="492,202 588,202 588,245 492,245" />
+      <circle class="zone-pill" id="pill-5" cx="535" cy="224" r="14" />
+      <text class="zone-label" x="535" y="224">5</text>
+
+      <!-- 3호관 -->
+      <polygon class="building-zone" data-id="3" points="535,248 775,195 790,255 550,312" />
+      <circle class="zone-pill" id="pill-3" cx="635" cy="252" r="14" />
+      <text class="zone-label" x="635" y="252">3</text>
+
+      <!-- 2호관 -->
+      <polygon class="building-zone" data-id="2" points="782,190 882,165 925,275 885,290 855,215 790,232" />
+      <circle class="zone-pill" id="pill-2" cx="888" cy="225" r="14" />
+      <text class="zone-label" x="888" y="225">2</text>
+
+      <!-- 4호관 -->
+      <polygon class="building-zone" data-id="4" points="482,265 538,255 562,405 505,415" />
+      <circle class="zone-pill" id="pill-4" cx="522" cy="338" r="14" />
+      <text class="zone-label" x="522" y="338">4</text>
+
+      <!-- 8호관 -->
+      <polygon class="building-zone" data-id="8" points="432,395 475,395 475,432 432,432" />
+      <circle class="zone-pill" id="pill-8" cx="453" cy="413" r="14" />
+      <text class="zone-label" x="453" y="413">8</text>
+
+      <!-- 도서관 (1호관 좌측 구역) -->
+      <polygon class="building-zone" data-id="lib" points="665,355 765,338 775,395 680,432" />
+      <rect class="zone-pill" id="pill-lib" x="698" y="376" width="52" height="24" rx="12" />
+      <text class="zone-label" x="724" y="388" style="font-size:12px;">도서관</text>
+
+      <!-- 1호관 (우측 구역) -->
+      <polygon class="building-zone" data-id="1" points="775,305 875,285 890,375 785,395" />
+      <circle class="zone-pill" id="pill-1" cx="835" cy="342" r="14" />
+      <text class="zone-label" x="835" y="342">1</text>
+    </svg>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-card">
+      <h2 id="modalTitle">건물명</h2>
+      <p id="modalDesc">시설 설명</p>
+      <div class="tip-box" id="modalTip">재학생 꿀팁</div>
+      <button class="close-btn" id="closeModalBtn">확인 및 탐방 완료</button>
+    </div>
+  </div>
+
+  <script>
+    const campusData = {
+      "1": { title: "1호관 (대학본부 · 교양/자유전공)", desc: "행정 부서와 교양 강의실, 웰컴라운지가 모여 있는 중심 건물입니다.", tip: "정문·남문과 바로 연결되어 등하교 동선이 짧아요!" },
+      "lib": { title: "도서관 (열람실 · 자료실 · 스터디 공간)", desc: "과제, 시험 대비, 자료 열람을 위해 찾는 캠퍼스 핵심 학습 공간입니다.", tip: "시험 기간에는 열람실 좌석 현황을 미리 확인하고 움직이면 좋아요!" },
+      "2": { title: "2호관 (경영학부)", desc: "경영학부 강의실과 세미나실, 취업 지원 공간이 자리하고 있습니다.", tip: "정문 바로 옆이라 아침 1교시 이동 동선이 수월한 편이에요." },
+      "3": { title: "3호관 (전기전자통신 · 컴퓨터공학부)", desc: "네트워크·보안·회로 실습실이 집중된 공학 거점입니다.", tip: "실습 수업과 프로젝트 시간표가 겹칠 때 동선을 미리 짜두면 편해요." },
+      "4": { title: "4호관 (기계 · 로봇 · 생명화학 · 바이오)", desc: "로봇 제어와 정밀가공, 바이오 실험실이 위치한 실습 특화 건물입니다.", tip: "운동장과 잔디광장 사이라 다른 건물로 넘어가기 좋아요." },
+      "5": { title: "5호관 (학생복지 · 메이커 스페이스)", desc: "후문과 가까우며 휴게 공간과 학생 편의 시설이 모여 있습니다.", tip: "공강 시간에 잠시 쉬어가기 좋은 위치예요." },
+      "6": { title: "6호관 (강의동 · 실습실)", desc: "운동장 북쪽을 따라 길게 뻗은 강의동으로 다양한 전공 수업이 열립니다.", tip: "복도 쪽에서 운동장 일대가 내려다보이는 구조입니다." },
+      "7": { title: "7호관 (생활환경공학부)", desc: "디자인 및 생활환경 계열 실습실이 있는 건물입니다.", tip: "캠퍼스 안쪽에 있어 비교적 차분한 분위기입니다." },
+      "8": { title: "8호관 (학생회관 · 식당 · 편의점)", desc: "학생식당, 편의점, 동아리실 등 캠퍼스 생활 복지 공간입니다.", tip: "점심시간 혼잡도를 피해서 이동하면 훨씬 여유롭습니다." }
+    };
+
+    const visited = new Set();
+    const zones = document.querySelectorAll(".building-zone");
+    const modal = document.getElementById("modalBackdrop");
+
+    zones.forEach(zone => {
+      zone.addEventListener("click", () => {
+        const id = zone.dataset.id;
+        const info = campusData[id];
+        if (!info) return;
+
+        visited.add(id);
+        zone.classList.add("visited");
+        const pill = document.getElementById(`pill-${id}`);
+        if (pill) pill.classList.add("visited");
+        document.getElementById("progressBadge").textContent = `탐방 ${visited.size} / 9`;
+
+        document.getElementById("modalTitle").textContent = info.title;
+        document.getElementById("modalDesc").textContent = info.desc;
+        document.getElementById("modalTip").textContent = `💡 꿀팁: ${info.tip}`;
+        modal.classList.add("open");
+      });
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      modal.classList.remove("open");
+    });
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+  </script>
+</body>
+</html>
